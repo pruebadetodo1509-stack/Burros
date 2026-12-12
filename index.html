@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuenta de consumo</title>
+<meta name="theme-color" content="#F2B92E" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F3A33" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--wall:#F2B92E;--paper:#FFFCF3;--ink:#2B0F0A;--muted:#6B5446;--red:#C4271D;--on-red:#FFF8EE;--line:#DCCBA6;--chip:#F8EBC4;--shade:rgba(43,15,10,.28);color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wall:#0F3A33;--paper:#1A2B27;--ink:#F7EEDA;--muted:#B9C4B8;--red:#FF7A5C;--on-red:#2A0E08;--line:#3B5750;--chip:#264039;--shade:rgba(0,0,0,.45);color-scheme:dark}}
+:root[data-theme="dark"]{--wall:#0F3A33;--paper:#1A2B27;--ink:#F7EEDA;--muted:#B9C4B8;--red:#FF7A5C;--on-red:#2A0E08;--line:#3B5750;--chip:#264039;--shade:rgba(0,0,0,.45);color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--wall);color:var(--ink);font:500 1rem/1.4 'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;display:flex;justify-content:center;align-items:flex-start;padding:22px 14px 32px}
+.ticket{width:100%;max-width:440px;background:var(--paper);border-radius:18px;padding:22px 18px 18px;box-shadow:0 6px 0 var(--shade)}
+h1{font:800 1.9rem/1.1 Georgia,'Noto Serif','Times New Roman',serif;color:var(--red);margin:0 0 4px}
+.sub{margin:0 0 14px;color:var(--muted)}
+.lista{list-style:none;margin:0;padding:0}
+.fila{display:grid;grid-template-columns:2rem 1fr auto;grid-template-areas:"e n p" "e d d";align-items:center;column-gap:8px;row-gap:2px;padding:14px 0;border-top:2px dashed var(--line)}
+.emoji{grid-area:e;font-size:1.7rem;line-height:1;text-align:center}
+.nombre{grid-area:n;font-weight:700;font-size:1.05rem}
+.detalle{color:var(--muted);font-size:.92rem;font-variant-numeric:tabular-nums}
+.fila .detalle{grid-area:d}
+.paso{grid-area:p;display:flex;align-items:center;gap:4px}
+.paso button{width:42px;height:42px;border:0;border-radius:12px;background:var(--chip);color:var(--ink);font:700 1.5rem/1 inherit;cursor:pointer;padding:0}
+.paso .mas{background:var(--red);color:var(--on-red)}
+.paso input{width:3rem;height:42px;text-align:center;font:700 1.25rem 'Figtree',system-ui,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:0;-moz-appearance:textfield;appearance:textfield}
+.paso input::-webkit-inner-spin-button,.paso input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pie{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;border-top:2px dashed var(--line);padding-top:14px}
+.etq{font-weight:700}
+.monto{display:block;font:800 clamp(2.2rem,11vw,3rem)/1.05 Georgia,'Noto Serif','Times New Roman',serif;color:var(--red)}
+.limpiar{height:42px;padding:0 18px;border:2px solid var(--ink);border-radius:12px;background:transparent;color:var(--ink);font:700 1rem 'Figtree',system-ui,sans-serif;cursor:pointer}
+.pago{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;border-top:2px dashed var(--line);margin-top:14px;padding-top:14px}
+.campo{display:flex;align-items:center;gap:6px;margin-top:4px;font-weight:700;font-size:1.25rem}
+.campo input{width:7.5rem;height:42px;font:700 1.25rem 'Figtree',system-ui,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:0 10px;-moz-appearance:textfield;appearance:textfield}
+.campo input::-webkit-inner-spin-button,.campo input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.feria{text-align:right}
+.monto.chico{font-size:clamp(1.7rem,8vw,2.2rem)}
+.feria.falta .monto{color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.paso button,.limpiar{transition:transform .08s}.paso button:active,.limpiar:active{transform:translateY(2px)}}
+@media (max-width:340px){.emoji{display:none}.fila{grid-template-columns:1fr auto;grid-template-areas:"n p" "d d"}}
+</style>
+</head>
+<body>
+<main class="ticket">
+  <h1>Cuenta de consumo</h1>
+  <p class="sub">Escribe cuánto se consumió de cada uno.</p>
+  <ul class="lista" id="lista"></ul>
+  <div class="pie">
+    <div>
+      <div class="etq">Total a pagar</div>
+      <output id="total" class="monto" aria-live="polite">$0</output>
+      <div id="piezas" class="detalle">0 productos</div>
+    </div>
+    <button type="button" id="limpiar" class="limpiar">Limpiar</button>
+  </div>
+  <div class="pago">
+    <div>
+      <label class="etq" for="pago">Pagaron con</label>
+      <div class="campo"><span aria-hidden="true">$</span><input id="pago" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
+    </div>
+    <div class="feria" id="feria-caja">
+      <div class="etq" id="feria-etq">Su feria</div>
+      <output id="feria" class="monto chico" aria-live="polite">$0</output>
+    </div>
+  </div>
+</main>
+<script>
+const ITEMS=[
+  {id:'burros',nombre:'Burros',emoji:'🌯',precio:60},
+  {id:'sodas',nombre:'Sodas',emoji:'🥤',precio:25},
+  {id:'cafe',nombre:'Café',emoji:'☕',precio:20},
+  {id:'menudo',nombre:'Menudo',emoji:'🍲',precio:100}
+];
+const qty={};
+const money=n=>'$'+n.toLocaleString('es-MX',{maximumFractionDigits:2});
+const limpiar=v=>Math.min(999,Math.max(0,parseInt(v,10)||0));
+const lista=document.getElementById('lista');
+
+lista.innerHTML=ITEMS.map(i=>{qty[i.id]=0;return `<li class="fila" data-id="${i.id}">
+  <span class="emoji" aria-hidden="true">${i.emoji}</span>
+  <label class="nombre" for="q-${i.id}">${i.nombre}</label>
+  <div class="paso">
+    <button type="button" data-d="-1" aria-label="Quitar uno de ${i.nombre}">−</button>
+    <input id="q-${i.id}" type="number" inputmode="numeric" min="0" max="999" step="1" value="0">
+    <button type="button" class="mas" data-d="1" aria-label="Agregar uno de ${i.nombre}">+</button>
+  </div>
+  <span class="detalle" id="d-${i.id}"></span>
+</li>`}).join('');
+
+function pintar(){
+  let total=0,piezas=0;
+  ITEMS.forEach(i=>{
+    const q=qty[i.id];total+=q*i.precio;piezas+=q;
+    document.getElementById('d-'+i.id).textContent=q?`${money(i.precio)} × ${q} = ${money(q*i.precio)}`:`${money(i.precio)} cada uno`;
+  });
+  document.getElementById('total').textContent=money(total);
+  const pago=parseFloat(document.getElementById('pago').value)||0;
+  const resta=pago>0?pago-total:0;
+  document.getElementById('feria-etq').textContent=resta<0?'Faltan':'Su feria';
+  document.getElementById('feria').textContent=money(Math.abs(resta));
+  document.getElementById('feria-caja').classList.toggle('falta',resta<0);
+  document.getElementById('piezas').textContent=piezas===1?'1 producto':piezas+' productos';
+}
+function fijar(id,n){
+  qty[id]=limpiar(n);
+  document.getElementById('q-'+id).value=qty[id];
+  pintar();
+}
+
+lista.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-d]');
+  if(!b)return;
+  const id=b.closest('.fila').dataset.id;
+  fijar(id,qty[id]+Number(b.dataset.d));
+});
+lista.addEventListener('input',e=>{
+  if(!e.target.matches('input'))return;
+  qty[e.target.closest('.fila').dataset.id]=limpiar(e.target.value);
+  pintar();
+});
+lista.addEventListener('change',e=>{
+  if(e.target.matches('input'))e.target.value=qty[e.target.closest('.fila').dataset.id];
+});
+lista.addEventListener('focusin',e=>{if(e.target.matches('input'))e.target.select()});
+document.getElementById('limpiar').addEventListener('click',()=>{document.getElementById('pago').value='';ITEMS.forEach(i=>fijar(i.id,0))});
+const pagoEl=document.getElementById('pago');
+pagoEl.addEventListener('input',pintar);
+pagoEl.addEventListener('focus',()=>pagoEl.select());
+
+pintar();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
