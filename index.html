@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cuenta de consumo</title>
+<title>Burros Ana</title>
 <meta name="theme-color" content="#F2B92E" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F3A33" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,7 +21,7 @@ body{margin:0;min-height:100%;background:var(--wall);color:var(--ink);font:500 1
 h1{font:800 1.9rem/1.1 Georgia,'Noto Serif','Times New Roman',serif;color:var(--red);margin:0 0 4px}
 .sub{margin:0 0 14px;color:var(--muted)}
 .lista{list-style:none;margin:0;padding:0}
-.fila{display:grid;grid-template-columns:2rem 1fr auto;grid-template-areas:"e n p" "e d d";align-items:center;column-gap:8px;row-gap:2px;padding:14px 0;border-top:2px dashed var(--line)}
+.fila{display:grid;grid-template-columns:2rem 1fr auto;grid-template-areas:"e n n" "e d p";align-items:center;column-gap:8px;row-gap:2px;padding:14px 0;border-top:2px dashed var(--line)}
 .emoji{grid-area:e;font-size:1.7rem;line-height:1;text-align:center}
 .nombre{grid-area:n;font-weight:700;font-size:1.05rem}
 .detalle{color:var(--muted);font-size:.92rem;font-variant-numeric:tabular-nums}
@@ -44,12 +44,12 @@ h1{font:800 1.9rem/1.1 Georgia,'Noto Serif','Times New Roman',serif;color:var(--
 .monto.chico{font-size:clamp(1.7rem,8vw,2.2rem)}
 .feria.falta .monto{color:var(--ink)}
 @media (prefers-reduced-motion:no-preference){.paso button,.limpiar{transition:transform .08s}.paso button:active,.limpiar:active{transform:translateY(2px)}}
-@media (max-width:340px){.emoji{display:none}.fila{grid-template-columns:1fr auto;grid-template-areas:"n p" "d d"}}
+@media (max-width:340px){.emoji{display:none}.fila{grid-template-columns:1fr auto;grid-template-areas:"n n" "d p"}}
 </style>
 </head>
 <body>
 <main class="ticket">
-  <h1>Cuenta de consumo</h1>
+  <h1>Burros Ana</h1>
   <p class="sub">Escribe cuánto se consumió de cada uno.</p>
   <ul class="lista" id="lista"></ul>
   <div class="pie">
@@ -73,7 +73,11 @@ h1{font:800 1.9rem/1.1 Georgia,'Noto Serif','Times New Roman',serif;color:var(--
 </main>
 <script>
 const ITEMS=[
-  {id:'burros',nombre:'Burros',emoji:'🌯',precio:60},
+  {id:'carne',nombre:'Burros de carne con chile',emoji:'🌯',precio:60},
+  {id:'frijol',nombre:'Burros de frijol',emoji:'🥙',precio:30},
+  {id:'tortilla',nombre:'Tortilla suelta',emoji:'🫓',precio:10},
+  {id:'media',nombre:'Media docena de tortillas',emoji:'🫓',precio:50},
+  {id:'docena',nombre:'Docena de tortillas',emoji:'🫓',precio:100},
   {id:'sodas',nombre:'Sodas',emoji:'🥤',precio:25},
   {id:'cafe',nombre:'Café',emoji:'☕',precio:20},
   {id:'menudo',nombre:'Menudo',emoji:'🍲',precio:100}
@@ -98,7 +102,7 @@ function pintar(){
   let total=0,piezas=0;
   ITEMS.forEach(i=>{
     const q=qty[i.id];total+=q*i.precio;piezas+=q;
-    document.getElementById('d-'+i.id).textContent=q?`${money(i.precio)} × ${q} = ${money(q*i.precio)}`:`${money(i.precio)} cada uno`;
+    document.getElementById('d-'+i.id).textContent=q?`${money(i.precio)} × ${q} = ${money(q*i.precio)}`:`${money(i.precio)} c/u`;
   });
   document.getElementById('total').textContent=money(total);
   const pago=parseFloat(document.getElementById('pago').value)||0;
