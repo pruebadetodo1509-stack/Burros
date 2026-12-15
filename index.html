@@ -43,6 +43,7 @@ h1{font:800 1.9rem/1.1 Georgia,'Noto Serif','Times New Roman',serif;color:var(--
 .feria{text-align:right}
 .monto.chico{font-size:clamp(1.7rem,8vw,2.2rem)}
 .feria.falta .monto{color:var(--ink)}
+.estado{margin:14px 0 0;text-align:center;font-size:.92rem;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.paso button,.limpiar{transition:transform .08s}.paso button:active,.limpiar:active{transform:translateY(2px)}}
 @media (max-width:340px){.emoji{display:none}.fila{grid-template-columns:1fr auto;grid-template-areas:"n n" "d p"}}
 </style>
@@ -70,6 +71,7 @@ h1{font:800 1.9rem/1.1 Georgia,'Noto Serif','Times New Roman',serif;color:var(--
       <output id="feria" class="monto chico" aria-live="polite">$0</output>
     </div>
   </div>
+  <p id="estado" class="estado" role="status"></p>
 </main>
 <script>
 const ITEMS=[
@@ -139,7 +141,23 @@ pagoEl.addEventListener('input',pintar);
 pagoEl.addEventListener('focus',()=>pagoEl.select());
 
 pintar();
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+(function(){
+  const el=document.getElementById('estado');
+  if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
+  const marcar=async(n=0)=>{
+    try{
+      const reg=await navigator.serviceWorker.ready;
+      const ok=await caches.match(new URL('index.html',reg.scope).href);
+      if(ok){el.textContent='✓ Listo para usarse sin internet';return}
+      el.textContent=n<8?'Preparando para usarse sin internet…':'Abre la app una vez más con internet';
+      if(n<8)setTimeout(()=>marcar(n+1),1500);
+    }catch(e){el.textContent=''}
+  };
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').then(()=>marcar()).catch(()=>{el.textContent=''});
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  });
+})();
 </script>
 </body>
 </html>
